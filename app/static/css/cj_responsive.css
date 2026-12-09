@@ -1,0 +1,25 @@
+/* Ajustes de diseño adaptable comunes a todas las pantallas (va al final: manda sobre cada módulo).
+   Revisado en 390, 768, 1024 y 1440 px con los cinco roles. */
+
+/* Las tablas anchas se desplazan dentro de su contenedor; los textos solo para lector de pantalla
+   (posición absoluta) quedan contenidos en él y ya no ensanchan la página en tableta o teléfono. */
+:is(.po-table-scroll, .px-table-wrap, .px-responsive-table, .sa-lines, .sv-table-wrap) { position: relative; }
+
+/* Filtros de análisis: si no caben en una fila, pasan a la siguiente en vez de cortarse. */
+.px-filters { flex-wrap: wrap; height: auto; min-height: 68px; row-gap: 12px; }
+.px-filters .px-clear { white-space: nowrap; }
+
+/* Cabeceras y tarjetas de alto fijo crecen si su contenido no cabe. */
+.rs-header { height: auto; min-height: 80px; }
+@media (max-width: 1099.98px) {
+    .iv-cat-table-card { height: auto; min-height: 0; }
+    .iv-cat-table-card .px-pagination, .px-pagination { height: auto; min-height: 59px; flex-wrap: wrap; row-gap: 8px; padding-block: 10px; }
+}
+
+/* Paginación de Ventas, Cotizaciones, Pedidos y Clientes: con muchas páginas pasa a dos renglones en teléfono. */
+@media (max-width: 599.98px) {
+  .sa-pagination, .sa-table-card .sa-pagination, .sa-index-page .sa-table-card .sa-pagination {
+    height: auto; min-height: 44px; flex-wrap: wrap; row-gap: 8px; padding-block: 10px;
+  }
+  .sa-pages, .sa-table-card .sa-pages, .sa-index-page .sa-table-card .sa-pages { flex-wrap: wrap; gap: 6px; }
+}

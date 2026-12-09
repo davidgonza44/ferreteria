@@ -1,0 +1,87 @@
+{% extends "ix_base.html" %}
+{# Bandeja personal de notificaciones. Cada cuenta ve solo las suyas; la abre cualquier rol desde «Ver todas»
+   de la campana. Los canales y eventos se configuran aparte, en Configuración › Notificaciones. #}
+{% import "inventory/_macros.html" as iv %}
+{% set active_page = "notifications" %}
+{% set tones = {'critical': 'red', 'warning': 'orange', 'info': 'blue'} %}
+{% block title %}Notificaciones — El Conejo{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">{% endblock %}
+{% block main_class %} nt-main{% endblock %}
+
+{% block main %}
+<header class="nt-header">
+    <div>
+        <h1>Notificaciones</h1>
+        <p id="nt-summary">{% if inbox.available %}Tu bandeja: {{ inbox.total if not unread_only else inbox.unread }} {{ 'sin leer' if unread_only else ('notificación' if inbox.total == 1 else 'notificaciones') }}{% if not unread_only %} · {{ inbox.unread }} sin leer{% endif %}. Cada cuenta tiene su propia bandeja.{% else %}La bandeja no está disponible en este servidor.{% endif %}</p>
+    </div>
+    <div class="ix-header-actions">
+        <button type="button" class="ix-menu-toggle" id="ix-menu-toggle" aria-controls="ix-sidebar" aria-expanded="false" aria-label="Abrir menú"><i class="ti ti-menu-2" aria-hidden="true"></i></button>
+        {{ iv.shell_chrome(False, "Buscar productos, clientes, reportes...") }}
+        {% if inbox.unread %}<button type="button" class="nt-button is-primary" id="nt-read-all"><i class="ti ti-checks" aria-hidden="true"></i>Marcar todas como leídas</button>{% endif %}
+    </div>
+</header>
+
+<nav class="nt-filters" aria-label="Filtrar notificaciones">
+    <a href="{{ url_for('pages.notifications') }}" {% if not unread_only %}aria-current="page"{% endif %}>Todas</a>
+    <a href="{{ url_for('pages.notifications', filtro='sin-leer') }}" {% if unread_only %}aria-current="page"{% endif %}>Sin leer{% if inbox.unread %} <span>{{ inbox.unread }}</span>{% endif %}</a>
+</nav>
+
+<section class="nt-card" aria-label="Bandeja de notificaciones">
+    {% if inbox['items'] %}
+    <ul class="nt-list">
+        {% for item in inbox['items'] %}
+        <li class="nt-item{{ '' if item.read else ' is-unread' }}" data-id="{{ item.id }}">
+            <span class="nt-dot" aria-hidden="true"></span>
+            <div class="nt-text">
+                <p class="nt-title">{% if not item.read %}<span class="nt-sr">Sin leer: </span>{% endif %}{{ item.title }}</p>
+                {% if item.message %}<p class="nt-message">{{ item.message }}</p>{% endif %}
+                <p class="nt-meta"><span class="ix-badge is-{{ tones.get(item.severity, 'blue') }}">{{ item.event_label }}</span><time datetime="{{ item.created_at }}">{{ item.created_label }}</time></p>
+            </div>
+            <div class="nt-actions">
+                {% if item.href %}<a class="nt-button" href="{{ item.href }}" data-nt-open>Abrir</a>{% endif %}
+                {% if not item.read %}<button type="button" class="nt-button" data-nt-read>Marcar como leída</button>{% endif %}
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="nt-empty"><i class="ti ti-bell-off" aria-hidden="true"></i>{{ 'No tienes notificaciones sin leer.' if unread_only else 'Sin notificaciones en tu bandeja.' }}</p>
+    {% endif %}
+    {% if inbox.pages and inbox.pages > 1 %}
+    {% set extra = {'filtro': 'sin-leer'} if unread_only else {} %}
+    <footer class="nt-pager">
+        <span>Página {{ inbox.page }} de {{ inbox.pages }}</span>
+        <div>
+            {% if inbox.page > 1 %}<a class="nt-button" href="{{ url_for('pages.notifications', page=inbox.page - 1, **extra) }}" aria-label="Página anterior">‹ Anterior</a>{% endif %}
+            {% if inbox.page < inbox.pages %}<a class="nt-button" href="{{ url_for('pages.notifications', page=inbox.page + 1, **extra) }}" aria-label="Página siguiente">Siguiente ›</a>{% endif %}
+        </div>
+    </footer>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+    "use strict";
+    const post = (url) => fetch(url, { method: "POST", credentials: "same-origin", headers: { Accept: "application/json" } });
+    document.querySelectorAll(".nt-item").forEach((item) => {
+        const id = item.dataset.id;
+        item.querySelector("[data-nt-open]")?.addEventListener("click", async (event) => {
+            if (!item.classList.contains("is-unread")) return;
+            event.preventDefault();
+            try { await post(`/api/shell/notifications/${id}/read`); } catch (error) { /* la navegación sigue */ }
+            window.location.href = event.currentTarget.href;
+        });
+        item.querySelector("[data-nt-read]")?.addEventListener("click", async (event) => {
+            const response = await post(`/api/shell/notifications/${id}/read`).catch(() => null);
+            if (response && response.ok) window.location.reload();
+        });
+    });
+    document.getElementById("nt-read-all")?.addEventListener("click", async () => {
+        const response = await post("/api/shell/notifications/read-all").catch(() => null);
+        if (response && response.ok) window.location.reload();
+    });
+})();
+</script>
+{% endblock %}

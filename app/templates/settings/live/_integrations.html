@@ -1,0 +1,49 @@
+{# Formularios de proveedores externos. Las claves secretas nunca llegan a la página: solo se sabe si hay una guardada. #}
+{% set ayuda = {
+  'email': 'Gmail: servidor smtp.gmail.com, puerto 587, seguridad STARTTLS, usuario = la cuenta de Gmail y contraseña = una «contraseña de aplicación» creada en la cuenta de Google (no la contraseña normal). Otros proveedores dan estos datos en su ayuda de «SMTP».',
+  'whatsapp': 'Los datos salen de la cuenta de WhatsApp Business en Meta for Developers (WhatsApp › Configuración de la API).',
+  'sms': 'Los datos salen de la consola de Twilio (Account Info). El número remitente es el comprado en Twilio.',
+  'google_drive': 'Se crean en Google Cloud Console › Credenciales › ID de cliente OAuth (aplicación web). En Google debe registrarse la dirección de retorno indicada. Después se conecta en Respaldo › Conectar.',
+  'google_login': 'Se crean en Google Cloud Console › Credenciales › ID de cliente OAuth (aplicación web), con la dirección de retorno indicada. Solo pueden entrar cuentas que ya existan en el sistema.'} %}
+{% set tipos = {'port': 'number', 'enabled': 'checkbox', 'security': 'select', 'sender': 'email', 'redirect_uri': 'url'} %}
+<div class="st-integrations-live" id="st-integrations" data-csrf="{{ csrf_token() }}">
+<p class="st-section-description st-int-intro">Aquí se configuran los servicios externos que el sistema usa para enviar correos, mensajes y copias de respaldo. Lo que se guarda aquí tiene prioridad sobre la configuración del servidor. Las contraseñas y claves se guardan cifradas y nunca se vuelven a mostrar.</p>
+{% for item in live.integrations %}{% set p = item.provider %}
+<section class="st-card st-int-card" data-provider="{{ p }}">
+  <header class="st-int-head">
+    <div><h2>{{ item.label }}</h2><p class="st-section-description">Se usa en: {{ item.used_in }}.</p></div>
+    <span class="st-security-status{{ '' if item.active else ' is-inactive' }}" data-int-status>{{ 'Activo' if item.active else ('Incompleto' if item.missing and (item.enabled or not item.has_switch) else 'Sin activar') }}</span>
+  </header>
+  <form class="st-int-form" novalidate aria-label="Configuración de {{ item.label }}">
+    <div class="st-int-grid">
+    {% for name, f in item.fields.items() %}{% set tipo = tipos.get(name, 'password' if f.secret else 'text') %}
+      {% if tipo == 'checkbox' %}
+      <label class="st-dialog-check st-int-switch"><input type="checkbox" name="{{ name }}"{% if f.value %} checked{% endif %}><span>{{ f.label }} (usar este servicio)</span></label>
+      {% elif tipo == 'select' %}
+      <label><span>{{ f.label }}</span><span class="st-control"><select name="{{ name }}">{% for v, l in [('starttls', 'STARTTLS (puerto 587)'), ('ssl', 'SSL (puerto 465)'), ('none', 'Ninguna (solo servidores internos o de prueba)')] %}<option value="{{ v }}"{% if f.value == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></span></label>
+      {% else %}
+      <label><span>{{ f.label }}{% if f.origin == 'servidor' %} <small class="st-int-origin">· tomado del servidor</small>{% endif %}</span><span class="st-control"><input type="{{ tipo }}" name="{{ name }}"{% if f.secret %} autocomplete="new-password" placeholder="{{ 'Guardada: deje vacío para conservarla' if f.saved else 'Sin guardar' }}"{% else %} value="{{ f.value if f.value is not none else '' }}"{% if name == 'redirect_uri' %} placeholder="{{ item.redirect_default }}"{% endif %}{% endif %}{% if tipo == 'number' %} min="1" max="65535"{% endif %}></span></label>
+      {% endif %}
+    {% endfor %}
+    </div>
+    {% if item.redirect_default %}<p class="st-int-hint">Dirección de retorno que debe registrarse en Google: <code>{{ item.redirect_default }}</code></p>{% endif %}
+    <p class="st-int-hint">{{ ayuda[p] }}</p>
+    <p class="st-int-missing" data-int-missing{% if not item.missing %} hidden{% endif %}>Falta para poder activarlo: <span>{{ item.missing|join(', ') }}</span>.</p>
+    <p class="st-dialog-error" role="alert" hidden></p>
+    <div class="st-int-actions">
+      <button type="submit" class="st-button st-primary">Guardar</button>
+      {% if item.fields.values()|selectattr('secret')|list %}<button type="button" class="st-button" data-int-clear>Borrar clave guardada</button>{% endif %}
+      {% if p == 'email' %}<button type="button" class="st-button" data-int-sandbox title="Llena los datos del buzón de prueba local (iniciar_defensa con --correo-prueba).">Usar buzón de prueba</button>{% endif %}
+    </div>
+  </form>
+  {% if p in ('email', 'whatsapp', 'sms') %}
+  <form class="st-int-test" novalidate aria-label="Probar {{ item.label }}">
+    <label><span>{{ 'Enviar un correo de prueba a' if p == 'email' else 'Enviar un mensaje de prueba al teléfono' }}</span><span class="st-control"><input type="{{ 'email' if p == 'email' else 'tel' }}" name="to" placeholder="{{ 'correo@ejemplo.com' if p == 'email' else '+584121234567' }}"></span></label>
+    <button type="submit" class="st-button">Probar</button>
+    <p class="st-int-result{{ '' if not item.last_test else (' st-int-ok' if item.last_test.ok else ' st-int-failed') }}" data-int-result>{% if item.last_test %}{{ 'Funciona' if item.last_test.ok else 'Falló' }}: {{ item.last_test.detail }}{% endif %}</p>
+  </form>
+  {% endif %}
+</section>
+{% endfor %}
+</div>
+{{ st.info('Los datos de la base de datos, las claves de cifrado y las carpetas internas se definen en el servidor y no aquí: el sistema los necesita antes de arrancar, y un error en ellos impediría entrar a corregirlo.') }}

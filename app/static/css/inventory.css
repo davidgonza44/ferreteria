@@ -1,0 +1,32 @@
+/* Página de inventario: complementa dashboard.css y products.css. */
+
+.table-state-row td {
+    max-width: none;
+    white-space: normal;
+    text-align: center;
+    padding: 2.2rem 1rem;
+    color: var(--tblr-secondary, var(--cj-muted));
+}
+
+.cell-num {
+    font-variant-numeric: tabular-nums;
+}
+
+.badge-entrada {
+    background-color: rgba(47, 179, 68, 0.15);
+    color: #2a8a38;
+}
+
+.badge-salida {
+    background-color: rgba(247, 103, 7, 0.15);
+    color: var(--cj-warn-ink);
+}
+
+.badge-ajuste {
+    background-color: rgba(32, 107, 196, 0.15);
+    color: var(--cj-accent-strong);
+}
+
+.low-stock-row td {
+    background-color: rgba(247, 103, 7, 0.04);
+}

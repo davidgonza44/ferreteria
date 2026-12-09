@@ -1,0 +1,192 @@
+/* Notas de entrega: complementa dashboard.css. */
+
+/* El header flex es de altura fija y la fila KPI arranca pegada a su borde,
+   lo que montaba visualmente el botón sobre las cards. Esta reserva (solo en
+   esta página) deja ~24 px reales bajo el botón sin tocar su tamaño. */
+.iv-header {
+    margin-bottom: 24px;
+}
+
+/* Contenedor circular suave para el icono KPI (Tabler ti-*, 22px, centrado).
+   Este archivo solo lo carga delivery_notes.html, así que no afecta a otras vistas. */
+.kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.table-state-row td {
+    max-width: none;
+    white-space: normal;
+    text-align: center;
+    padding: 2.2rem 1rem;
+    color: var(--tblr-secondary, var(--cj-muted));
+}
+
+.cell-num {
+    font-variant-numeric: tabular-nums;
+}
+
+.badge-issued {
+    background-color: rgba(47, 179, 68, 0.15);
+    color: #2a8a38;
+}
+
+.badge-cancelled {
+    background-color: rgba(108, 117, 125, 0.15);
+    color: var(--cj-ink-2);
+}
+
+#create-lines-tbody:empty::after {
+    content: "Agregue al menos un producto.";
+    display: block;
+    text-align: center;
+    color: var(--tblr-secondary, var(--cj-muted));
+    padding: 1rem;
+    font-size: 0.875rem;
+}
+
+/* El cuerpo se desplaza dentro del formulario y las acciones quedan visibles. */
+#create-form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Revisión final antes de emitir: resumen legible y aviso de salida de inventario. */
+.dn-confirm {
+    margin-top: 16px;
+    padding: 16px 18px;
+    border: 1px solid var(--cj-accent-soft);
+    border-radius: 12px;
+    background: var(--cj-accent-soft);
+}
+
+.dn-confirm-title {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--cj-ink);
+}
+
+.dn-confirm-grid {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 12px;
+}
+
+.dn-confirm-grid > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--cj-accent-soft);
+    font-size: 13px;
+}
+
+.dn-confirm-grid dt {
+    font-weight: 500;
+    color: var(--cj-ink-2);
+}
+
+.dn-confirm-grid dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--cj-ink);
+}
+
+.dn-confirm-grid > div:last-child {
+    border-bottom: 0;
+    font-weight: 700;
+}
+
+.dn-confirm-warning {
+    margin: 0;
+    color: var(--cj-warn-ink);
+    font-size: 13px;
+}
+
+/* Buscador de clientes del directorio dentro de "Nueva nota". */
+.dn-customer-picker {
+    position: relative;
+}
+
+.dn-customer-results {
+    position: absolute;
+    z-index: 5;
+    left: 0;
+    right: 0;
+    margin: 4px 0 0;
+    padding: 4px;
+    list-style: none;
+    background: var(--cj-surface, #fff);
+    border: 1px solid var(--cj-rule-strong, #cdd1ca);
+    border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(25, 28, 26, .14);
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.dn-customer-results li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.dn-customer-results li[aria-selected="true"],
+.dn-customer-results li:hover {
+    background: var(--cj-accent-soft);
+}
+
+.dn-customer-results small {
+    color: var(--cj-muted);
+    font-family: var(--cj-mono, monospace);
+}
+
+.dn-customer-chip {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border: 1px solid var(--cj-rule, #e2e4df);
+    border-radius: 8px;
+    background: var(--cj-tint, #f7f8f5);
+    font-size: 13px;
+}
+
+/* Motivo obligatorio antes de cancelar una nota. */
+.dn-cancel-form {
+    margin-bottom: 16px;
+    padding: 16px 18px;
+    border: 1px solid var(--cj-danger-soft, #fdeceb);
+    border-radius: 12px;
+    background: var(--cj-danger-soft, #fdeceb);
+}
+
+/* Datos copiados del directorio: de solo lectura mientras el cliente esté enlazado. */
+#create-modal input[readonly] {
+    background: var(--cj-tint, #f7f8f5);
+    color: var(--cj-ink-2, #3a403c);
+}
+
+/* Tarjetas de resumen con la misma lectura que Productos o Inicio: marca de color, nombre arriba y cifra grande. */
+.kpi-card .card-body { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "icon label" "value value";
+    align-items: center; column-gap: 10px; row-gap: 6px; padding: 16px 18px; }
+.ix-body .kpi-card .kpi-icon { grid-area: icon; width: 12px; height: 12px; border-radius: 3px !important; background: currentColor !important; }
+.kpi-card .kpi-icon > * { display: none; }
+.kpi-card .kpi-label { grid-area: label; font-size: 13px; font-weight: 600; color: var(--cj-ink); }
+.kpi-card .kpi-value { grid-area: value; font-size: 22px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; color: var(--cj-ink); }

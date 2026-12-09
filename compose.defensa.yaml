@@ -1,0 +1,31 @@
+# Arranque para la defensa: se suma a compose.yaml con un entorno «disposable».
+#   iniciar_defensa.ps1 (Windows) o ./iniciar_defensa.sh (Linux/macOS) hacen todo.
+# Agrega: datos ficticios de la tesis (con ventas, cobros, compras y pedidos) y pronósticos calculados antes de abrir.
+services:
+  datos:
+    extends: {file: compose.yaml, service: init}
+    command: ["python", "-m", "docker_support.defensa", "datos"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+  app:
+    depends_on:
+      datos:
+        condition: service_completed_successfully
+  calentar:
+    image: conejo-portable:${DOCKER_IMAGE_TAG:-local}
+    restart: "no"
+    command: ["python", "-m", "docker_support.defensa", "calentar"]
+    environment:
+      PYTHON_DOTENV_DISABLED: "1"
+    depends_on:
+      app:
+        condition: service_healthy
+  # Buzón de prueba opcional (iniciar_defensa --correo-prueba): recibe todos los correos sin internet y los muestra
+  # en http://localhost:8025. En Configuración › Integraciones › Correo: servidor correo-prueba, puerto 1025, sin seguridad.
+  correo-prueba:
+    image: axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68
+    profiles: ["correo-prueba"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"

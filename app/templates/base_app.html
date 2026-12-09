@@ -1,0 +1,24 @@
+{% extends "ix_base.html" %}
+{# Pantallas Tabler que aún no tienen diseño propio (Catálogo visual, Importación histórica,
+   Diagnóstico de historial) dentro del shell "ix": misma barra lateral, búsqueda global,
+   alertas y cuenta que el resto del sistema. Sus bloques no cambian: title, head, content,
+   scripts y container_class siguen disponibles para cada pantalla. #}
+{% import "inventory/_macros.html" as iv %}
+{% set pro_shell = True %}
+{% set movements_live = True %}
+
+{% block main_class %} app-legacy-main{% endblock %}
+
+{% block main %}
+{# Hoja de estilos de las tarjetas Tabler heredadas; dentro del body para no depender del bloque head. #}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<div class="app-legacy-topbar d-print-none">
+    <button type="button" class="ix-menu-toggle" id="ix-menu-toggle" aria-controls="ix-sidebar" aria-expanded="false" aria-label="Abrir menú">
+        <i class="ti ti-menu-2" aria-hidden="true"></i>
+    </button>
+    <div class="app-legacy-actions">{% block header_actions %}{% endblock %}{{ iv.shell_chrome(False, "") }}</div>
+</div>
+<div class="{% block container_class %}container-xl{% endblock %} app-legacy-body">
+    {% block content %}{% endblock %}
+</div>
+{% endblock %}

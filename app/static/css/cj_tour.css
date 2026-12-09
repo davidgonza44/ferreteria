@@ -1,0 +1,163 @@
+/* Recorrido guiado (cj_tour.js) y menú lateral encogible. Usa los tokens --cj-* del tema. */
+
+/* ---------- Botón flotante «Recorrido» ---------- */
+.cj-tour-launcher {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 14px 0 10px;
+    border: 1px solid var(--cj-rule, #e5e1da);
+    border-radius: 999px;
+    background: var(--cj-paper, #fff);
+    color: var(--cj-ink, #1f2328);
+    font: 600 13px/1 inherit;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, .14);
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.cj-tour-launcher .ti { font-size: 20px; color: var(--cj-accent, #b45309); }
+.cj-tour-launcher:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(15, 23, 42, .18); }
+.cj-tour-launcher:focus-visible { outline: 2px solid var(--cj-accent-vivid, #ea580c); outline-offset: 2px; }
+@media (max-width: 599.98px) {
+    .cj-tour-launcher { padding: 0; width: 44px; height: 44px; justify-content: center; }
+    .cj-tour-launcher span { display: none; }
+}
+.cj-tour-launcher.is-inline {
+    position: static;
+    width: 32px;
+    height: 32px;
+    min-height: 0;
+    padding: 0;
+    margin-right: 4px;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--cj-ink-2, #4b5563);
+}
+.cj-tour-launcher.is-inline .ti { font-size: 22px; color: inherit; }
+.cj-tour-launcher.is-inline span { display: none; }
+.cj-tour-launcher.is-inline:hover { transform: none; box-shadow: none; color: var(--cj-accent, #b45309); }
+@media print { .cj-tour-launcher, .cj-tour, .cj-tour-offer { display: none !important; } }
+
+/* ---------- Capa del recorrido ---------- */
+.cj-tour { position: fixed; inset: 0; z-index: 1000; }
+.cj-tour-box {
+    position: fixed;
+    border-radius: 10px;
+    box-shadow: 0 0 0 3px var(--cj-accent-vivid, #ea580c), 0 0 0 100vmax rgba(15, 23, 42, .55);
+    pointer-events: none;
+    transition: top .2s ease, left .2s ease, width .2s ease, height .2s ease;
+}
+.cj-tour:has(.cj-tour-box[hidden]) { background: rgba(15, 23, 42, .55); }
+.cj-tour-card {
+    position: fixed;
+    width: min(360px, calc(100vw - 24px));
+    padding: 18px 18px 14px;
+    border-radius: 14px;
+    background: var(--cj-paper, #fff);
+    color: var(--cj-ink, #1f2328);
+    box-shadow: 0 18px 48px rgba(15, 23, 42, .28);
+}
+.cj-tour-card.is-center { top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100vw - 24px)); }
+.cj-tour-count { margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--cj-accent, #b45309); }
+.cj-tour-title { margin: 0 0 6px; font-size: 17px; font-weight: 700; line-height: 1.3; }
+.cj-tour-text { margin: 0; font-size: 14px; line-height: 1.55; color: var(--cj-ink-2, #4b5563); }
+.cj-tour-dots { display: flex; flex-wrap: wrap; gap: 5px; margin: 14px 0 12px; }
+.cj-tour-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--cj-rule, #e5e1da); }
+.cj-tour-dots span.is-on { width: 18px; border-radius: 3px; background: var(--cj-accent, #b45309); }
+.cj-tour-nav { display: flex; align-items: center; gap: 8px; }
+.cj-tour-gap { flex: 1; }
+.cj-tour-btn {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--cj-rule, #e5e1da);
+    border-radius: 8px;
+    background: var(--cj-paper, #fff);
+    color: var(--cj-ink, #1f2328);
+    font: 600 13px/1 inherit;
+    cursor: pointer;
+}
+.cj-tour-btn:disabled { opacity: .45; cursor: default; }
+.cj-tour-btn.is-primary { border-color: transparent; background: var(--cj-accent, #b45309); color: #fff; }
+.cj-tour-skip { padding: 6px 2px; border: 0; background: none; color: var(--cj-ink-2, #6b7280); font: 500 13px/1 inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.cj-tour :is(button):focus-visible, .cj-tour-offer :is(button):focus-visible { outline: 2px solid var(--cj-accent-vivid, #ea580c); outline-offset: 2px; }
+
+/* ---------- Aviso de primera visita ---------- */
+.cj-tour-offer {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 41;
+    width: min(340px, calc(100vw - 32px));
+    padding: 14px;
+    border: 1px solid var(--cj-rule, #e5e1da);
+    border-radius: 12px;
+    background: var(--cj-paper, #fff);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .18);
+    animation: cj-tour-in .2s ease-out;
+}
+.cj-tour-offer p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; color: var(--cj-ink-2, #4b5563); }
+.cj-tour-offer strong { display: block; margin-bottom: 2px; color: var(--cj-ink, #1f2328); font-size: 14px; }
+.cj-tour-offer .cj-tour-nav { flex-wrap: wrap; }
+@keyframes cj-tour-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .cj-tour-box, .cj-tour-launcher, .cj-tour-offer { transition: none; animation: none; } }
+
+/* ---------- Menú lateral encogible (solo escritorio) ---------- */
+.ix-nav-collapse { display: none; }
+@media (min-width: 1100px) {
+    .ix-sidebar { transition: width .18s ease; }
+    .ix-main { transition: margin-left .18s ease; }
+    .ix-brand { position: relative; }
+    .ix-nav-collapse {
+        display: inline-flex;
+        position: absolute;
+        top: 22px;
+        right: 10px;
+        z-index: 2;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: 1px solid var(--cj-rule, #e5e1da);
+        border-radius: 8px;
+        background: var(--cj-paper, #fff);
+        color: var(--cj-ink-2, #4b5563);
+        font-size: 18px;
+        cursor: pointer;
+    }
+    .ix-nav-collapse:hover { color: var(--cj-ink, #1f2328); border-color: var(--cj-ink-2, #9ca3af); }
+    .ix-nav-collapse:focus-visible { outline: 2px solid var(--cj-accent-vivid, #ea580c); outline-offset: 2px; }
+    .ix-sidebar { position: fixed; }
+    .ix-sidebar .ix-brand { padding-right: 44px; }
+
+    html.ix-nav-min { --ix-sidebar: 76px; }
+    html.ix-nav-min .ix-sidebar { overflow: visible; }
+    html.ix-nav-min .ix-sidebar .ix-brand { justify-content: center; padding-right: 0; padding-left: 0; }
+    html.ix-nav-min .ix-brand-text,
+    html.ix-nav-min .ix-nav-children,
+    html.ix-nav-min .ix-nav-chevron,
+    html.ix-nav-min .ix-nav-section,
+    html.ix-nav-min .ix-user-text,
+    html.ix-nav-min .ix-user > svg,
+    html.ix-nav-min .ix-divider { display: none !important; }
+    html.ix-nav-min .ix-nav-collapse { position: static; flex: none; align-self: center; margin: 0 0 10px; }
+    html.ix-nav-min .ix-nav > ul > li > a,
+    html.ix-nav-min .ix-nav-group > button,
+    html.ix-nav-min .ix-nav-group > a {
+        justify-content: center;
+        gap: 0;
+        padding-left: 0;
+        padding-right: 0;
+        font-size: 0;
+    }
+    html.ix-nav-min .ix-nav :is(a, button) > .ti,
+    html.ix-nav-min .ix-nav :is(a, button) > svg { font-size: 20px; margin: 0; }
+    html.ix-nav-min .ix-user { justify-content: center; padding-left: 0; padding-right: 0; }
+    html.ix-nav-min .ix-account-menu { left: 8px; width: 220px; }
+}

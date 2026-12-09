@@ -1,0 +1,42 @@
+{# Shell "ix" compartido por Inicio y el módulo Análisis predictivo (inicio.css).
+   Tabler solo aporta controles de formulario y alertas; no agregar otro Bootstrap. #}
+<!doctype html>
+<html lang="es" data-reference-mode="{{ '1' if reference_mode else '0' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo_oficial_el_conejo.png') }}">
+    {# Preferencia de menú encogido antes de pintar, para que no parpadee. #}
+    <script>try { if (localStorage.getItem("cj-nav") === "min") document.documentElement.classList.add("ix-nav-min"); } catch (e) {}</script>
+    <title>{% block title %}Ferretería El Conejo{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/tabler/css/tabler.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/tabler-icons/tabler-icons.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fonts/fonts.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/inicio.css') }}">
+    {% block head %}{% endblock %}
+    {# Sistema de diseño: después de las hojas de cada pantalla para unificar sin duplicar reglas. #}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ix_ui.css') }}">
+    {# Sistema visual «carta de colores»: tokens --cj-* y componentes; va al final para mandar. #}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cj_theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cj_tour.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cj_responsive.css') }}">
+</head>
+<body class="ix-body">
+<div class="ix-shell" id="ix-shell">
+    {% include "_ix_sidebar.html" %}
+    <main class="ix-main{% block main_class %}{% endblock %}" id="ix-main">
+        {% block main %}{% endblock %}
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='vendor/tabler/js/tabler.min.js') }}"></script>
+<script>window.bootstrap = window.bootstrap || (window.tabler && window.tabler.bootstrap);</script>
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ix_shell.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cj_tour.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cj_paginate.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
