@@ -38,7 +38,7 @@ def _sqlite_rapida(connection, _record):
 
 
 PAGINAS_PREDICTIVAS = ("/predictive/demand", "/predictive/replenishment", "/predictive/critical",
-                       "/predictive/trends", "/predictive/accuracy")
+                    "/predictive/trends", "/predictive/accuracy")
 
 
 def precalcular(app):
@@ -65,14 +65,15 @@ def precalcular(app):
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("DEMO_PORT", "5000"))
+    port = int(os.environ.get("PORT", "5000"))
     print("Preparando datos de demostración (tarda unos 3 minutos)...", flush=True)
     application = server.make_app()
     print("Calculando pronósticos (ARIMA, Random Forest y métodos base; tarda unos minutos)...", flush=True)
-    precalcular(application)
+    if os.environ.get("SKIP_DEMO_PRECALC") != "1":
+        precalcular(application)
     logging.getLogger("werkzeug").setLevel(logging.WARNING)
     print(f"\nDemo lista en http://127.0.0.1:{port}", flush=True)
     for role, spec in server.USERS.items():
         if not role.startswith("_"):
             print(f"  {role:<11} usuario: {PEOPLE[role][1]:<10} contraseña: {spec['password']}", flush=True)
-    application.run(host="127.0.0.1", port=port, debug=False, use_reloader=False, threaded=True)
+    application.run(host="0.0.0.0", port=port, debug=False, use_reloader=False, threaded=True)
